@@ -9,29 +9,32 @@ import {
   MapPin
 } from 'lucide-react'
 import { SettingsContext } from '../context/SettingsContext'
+import useNotifications from '../hooks/useNotifications'
+import NotificationSettings from '../components/NotificationSettings'
 const Settings = () => {
   const { preferences, updateSettings } = useContext(SettingsContext)
+  const notify = useNotifications()
   return (
-    <div className="w-full space-y-6 text-white">
+    <div className="w-full max-w-3xl space-y-4">
       <div>
         <div className="flex items-center gap-3">
-          <SettingsIcon size={28} className="text-indigo-400" />
+          <SettingsIcon size={28} className="text-accent" />
 
-          <h1 className="text-2xl sm:text-3xl font-bold">
+          <h1 className="page-title">
             Settings
           </h1>
         </div>
 
-        <p className="text-slate-400 mt-2">
+        <p className="text-ink-3 mt-1">
           Manage your application preferences.
         </p>
       </div>
 
-      <div className="rounded-3xl border border-white/10 bg-slate-900/50 backdrop-blur-xl p-5 sm:p-6">
+      <div className="panel p-5 sm:p-6">
 
         <div className="flex items-center gap-4 mb-5">
-          <div className="w-12 h-12 rounded-xl bg-indigo-500/10 flex items-center justify-center">
-            <Thermometer size={23} className="text-indigo-400" />
+          <div className="w-12 h-12 rounded-full bg-accent-soft flex shrink-0 items-center justify-center">
+            <Thermometer size={23} className="text-accent" />
           </div>
 
           <div>
@@ -39,20 +42,20 @@ const Settings = () => {
               Temperature Scale
             </h2>
 
-            <p className="text-sm text-slate-400 mt-1">
+            <p className="text-sm text-ink-3 mt-1">
               Choose your preferred temperature unit.
             </p>
           </div>
         </div>
 
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
 
           <button
             onClick={() => updateSettings({ temperature: 'C' })}
-            className={`px-5 py-3 rounded-xl border transition ${
+            className={`px-5 py-3 rounded-full font-semibold border transition ${
               preferences.temperature === 'C'
-                ? 'bg-indigo-600 border-indigo-500 text-white'
-                : 'bg-white/5 border-white/10 text-slate-400 hover:bg-white/10'
+                ? 'bg-accent-solid border-accent-solid text-white'
+                : 'bg-surface-2 border-line text-ink-2 hover:border-accent'
             }`}
           >
             Celsius (°C)
@@ -60,10 +63,10 @@ const Settings = () => {
 
           <button
             onClick={() => updateSettings({ temperature: 'F' })}
-            className={`px-5 py-3 rounded-xl border transition ${
+            className={`px-5 py-3 rounded-full font-semibold border transition ${
               preferences.temperature === 'F'
-                ? 'bg-indigo-600 border-indigo-500 text-white'
-                : 'bg-white/5 border-white/10 text-slate-400 hover:bg-white/10'
+                ? 'bg-accent-solid border-accent-solid text-white'
+                : 'bg-surface-2 border-line text-ink-2 hover:border-accent'
             }`}
           >
             Fahrenheit (°F)
@@ -73,13 +76,13 @@ const Settings = () => {
       </div>
 
       {/* Theme Settings */}
-      <div className="rounded-3xl border border-white/10 bg-slate-900/50 backdrop-blur-xl p-5 sm:p-6">
+      <div className="panel p-5 sm:p-6">
 
         <div className="flex items-center gap-4 mb-5">
-          <div className="w-12 h-12 rounded-xl bg-indigo-500/10 flex items-center justify-center">
+          <div className="w-12 h-12 rounded-full bg-accent-soft flex shrink-0 items-center justify-center">
             {preferences.theme === 'Dark'
-              ? <Moon size={23} className="text-indigo-400" />
-              : <Sun size={23} className="text-amber-400" />
+              ? <Moon size={23} className="text-accent" />
+              : <Sun size={23} className="text-sun" />
             }
           </div>
 
@@ -88,20 +91,20 @@ const Settings = () => {
               Appearance
             </h2>
 
-            <p className="text-sm text-slate-400 mt-1">
+            <p className="text-sm text-ink-3 mt-1">
               Choose between dark and light mode.
             </p>
           </div>
         </div>
 
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
 
           <button
             onClick={() => updateSettings({ theme: 'Dark' })}
-            className={`flex items-center gap-2 px-5 py-3 rounded-xl border transition ${
+            className={`flex items-center gap-2 px-5 py-3 rounded-full font-semibold border transition ${
               preferences.theme === 'Dark'
-                ? 'bg-indigo-600 border-indigo-500 text-white'
-                : 'bg-white/5 border-white/10 text-slate-400 hover:bg-white/10'
+                ? 'bg-accent-solid border-accent-solid text-white'
+                : 'bg-surface-2 border-line text-ink-2 hover:border-accent'
             }`}
           >
             <Moon size={18} />
@@ -110,10 +113,10 @@ const Settings = () => {
 
           <button
             onClick={() => updateSettings({ theme: 'Light' })}
-            className={`flex items-center gap-2 px-5 py-3 rounded-xl border transition ${
+            className={`flex items-center gap-2 px-5 py-3 rounded-full font-semibold border transition ${
               preferences.theme === 'Light'
-                ? 'bg-indigo-600 border-indigo-500 text-white'
-                : 'bg-white/5 border-white/10 text-slate-400 hover:bg-white/10'
+                ? 'bg-accent-solid border-accent-solid text-white'
+                : 'bg-surface-2 border-line text-ink-2 hover:border-accent'
             }`}
           >
             <Sun size={18} />
@@ -124,16 +127,16 @@ const Settings = () => {
       </div>
 
       {/* Notification Settings */}
-      <div className="rounded-3xl border border-white/10 bg-slate-900/50 backdrop-blur-xl p-5 sm:p-6">
+      <div className="panel p-5 sm:p-6">
 
         <div className="flex flex-wrap items-center justify-between gap-4">
 
           <div className="flex items-center gap-4">
 
-            <div className="w-12 h-12 rounded-xl bg-indigo-500/10 flex items-center justify-center">
+            <div className="w-12 h-12 rounded-full bg-accent-soft flex shrink-0 items-center justify-center">
               {preferences.notifications
-                ? <Bell size={23} className="text-indigo-400" />
-                : <BellOff size={23} className="text-slate-400" />
+                ? <Bell size={23} className="text-accent" />
+                : <BellOff size={23} className="text-ink-3" />
               }
             </div>
 
@@ -142,7 +145,7 @@ const Settings = () => {
                 Notifications
               </h2>
 
-              <p className="text-sm text-slate-400 mt-1">
+              <p className="text-sm text-ink-3 mt-1">
                 Enable or mute weather notifications.
               </p>
             </div>
@@ -153,13 +156,11 @@ const Settings = () => {
             type="button"
             role="switch"
             aria-checked={preferences.notifications}
-            onClick={() => updateSettings({
-              notifications: !preferences.notifications
-            })}
-            className={`relative w-14 h-7 rounded-full transition-colors duration-300 ${
+            onClick={notify.toggle}
+            className={`relative w-14 h-7 shrink-0 rounded-full transition-colors duration-300 ${
               preferences.notifications
-                ? 'bg-indigo-600'
-                : 'bg-slate-600'
+                ? 'bg-accent-solid'
+                : 'bg-ink-3'
             }`}
             aria-label="Toggle notifications"
           >
@@ -174,27 +175,28 @@ const Settings = () => {
 
         </div>
 
-        <div className="mt-5 pt-4 border-t border-white/10">
+        <div className="mt-5 pt-4 border-t border-line">
           <p className={`text-sm font-medium ${
             preferences.notifications
-              ? 'text-emerald-400'
-              : 'text-slate-400'
+              ? 'text-good'
+              : 'text-ink-3'
           }`}>
             {preferences.notifications
               ? 'Notifications are enabled.'
               : 'Notifications are currently muted.'
             }
           </p>
+          <NotificationSettings />
         </div>
 
       </div>
 
       {/* Location Settings */}
-      <div className="rounded-3xl border border-white/10 bg-slate-900/50 backdrop-blur-xl p-5 sm:p-6">
+      <div className="panel p-5 sm:p-6">
 
         <div className="flex items-center gap-4 mb-4">
-          <div className="w-12 h-12 rounded-xl bg-indigo-500/10 flex items-center justify-center">
-            <MapPin size={23} className="text-indigo-400" />
+          <div className="w-12 h-12 rounded-full bg-accent-soft flex shrink-0 items-center justify-center">
+            <MapPin size={23} className="text-accent" />
           </div>
 
           <div>
@@ -202,7 +204,7 @@ const Settings = () => {
               Default Location
             </h2>
 
-            <p className="text-sm text-slate-400 mt-1">
+            <p className="text-sm text-ink-3 mt-1">
               Your preferred weather location.
             </p>
           </div>
@@ -211,9 +213,9 @@ const Settings = () => {
         <input
           type="text"
           value={preferences.city}
-          onChange={(e) => updateSettings({ city: e.target.value })}
+          onChange={(e) => updateSettings({ city: e.target.value, place: null })}
           placeholder="Enter city name"
-          className="w-full sm:max-w-sm px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white outline-none focus:border-indigo-500"
+          className="field w-full sm:max-w-sm px-5 py-3 bg-surface-2!"
         />
 
       </div>

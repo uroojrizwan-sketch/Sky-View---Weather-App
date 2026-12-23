@@ -2,44 +2,52 @@ import React, { useContext } from 'react'
 import {
   Bell,
   BellOff,
+  Sun,
+  Moon,
   MapPin,
   Menu
 } from "lucide-react"
 import SearchBar from './SearchBar'
+import LocateButton from './LocateButton'
 import { SettingsContext } from '../context/SettingsContext'
+import useNotifications from '../hooks/useNotifications'
 const Navbar = ({ onMenuClick }) => {
   const { preferences, updateSettings } = useContext(SettingsContext)
-  const toggleNotifications = () => {
-    updateSettings({
-      notifications: !preferences.notifications
-    })
-  }
+  const notify = useNotifications()
+  const dark = preferences.theme === 'Dark'
+  const bellLabel = notify.needsPermission
+    ? "Allow notifications"
+    : notify.enabled ? "Mute notifications" : "Unmute notifications"
+
+  const unitButton = (value) =>
+    `w-10 h-9 rounded-full text-sm font-bold transition-colors ${
+      preferences.temperature === value
+        ? "bg-accent-solid text-white"
+        : "text-ink-3 hover:text-ink"
+    }`
+
   return (
-    <header className="w-full flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5 px-5 sm:px-8 py-5 border-b border-white/5 bg-slate-900/30 backdrop-blur-xl">
+    <header className="w-full max-w-[1400px] mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-4 px-4 sm:px-6 lg:px-8 pt-5 pb-1">
 
       {/* Left Section */}
-      <div className="flex items-start gap-3">
+      <div className="flex items-center gap-3 min-w-0">
 
         <button
           onClick={onMenuClick}
-          className="lg:hidden mt-1 p-2 rounded-xl border border-white/10 bg-white/5 text-white hover:bg-white/10 transition"
+          className="icon-btn lg:hidden shrink-0"
           aria-label="Open sidebar"
         >
-          <Menu size={23} />
+          <Menu size={20} />
         </button>
 
-        <div>
-          <p className="text-sm text-slate-400">
-            Discover the sky
-          </p>
-
-          <h2 className="text-xl sm:text-2xl font-semibold tracking-wide text-white/80">
+        <div className="min-w-0">
+          <h2 className="text-xl sm:text-2xl font-semibold tracking-tight">
             Weather Today
           </h2>
 
-          <div className="flex items-center gap-2 mt-2 text-sm text-slate-400">
-            <MapPin size={15} className="text-indigo-300" />
-            <span className="font-medium">
+          <div className="flex items-center gap-1.5 text-sm text-ink-3">
+            <MapPin size={14} className="text-accent shrink-0" />
+            <span className="font-medium truncate">
               {preferences.city}
             </span>
           </div>
@@ -47,64 +55,53 @@ const Navbar = ({ onMenuClick }) => {
       </div>
 
       {/* Right Section */}
-      <div className="flex items-center gap-3 sm:gap-4 flex-wrap">
+      <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
 
         <SearchBar />
 
-        {/* Temperature Unit */}
-        <div className="flex items-center gap-1 p-1 rounded-xl bg-white/5 border border-white/10">
+        <LocateButton />
 
+        {/* Temperature Unit */}
+        <div className="flex items-center p-1 rounded-full bg-surface border border-line">
           <button
             onClick={() => updateSettings({ temperature: 'C' })}
-            className={`px-3 py-2 rounded-lg text-sm font-semibold transition ${
-              preferences.temperature === 'C'
-                ? "bg-indigo-500/20 text-indigo-300"
-                : "text-slate-400 hover:text-white"
-            }`}
+            className={unitButton('C')}
           >
             °C
           </button>
 
           <button
             onClick={() => updateSettings({ temperature: 'F' })}
-            className={`px-3 py-2 rounded-lg text-sm font-semibold transition ${
-              preferences.temperature === 'F'
-                ? "bg-indigo-500/20 text-indigo-300"
-                : "text-slate-400 hover:text-white"
-            }`}
+            className={unitButton('F')}
           >
             °F
           </button>
-
         </div>
+
+        {/* Theme */}
+        <button
+          type="button"
+          onClick={() => updateSettings({ theme: dark ? 'Light' : 'Dark' })}
+          className="icon-btn w-11! h-11!"
+          aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+          title={dark ? "Switch to light mode" : "Switch to dark mode"}
+        >
+          {dark ? <Sun size={19} className="text-sun" /> : <Moon size={19} className="text-accent" />}
+        </button>
 
         {/* Notification Mute / Unmute */}
         <button
           type="button"
-          onClick={toggleNotifications}
-          className={`relative w-11 h-11 rounded-xl border border-white/10 flex items-center justify-center transition ${
-            preferences.notifications
-              ? "bg-indigo-500/10 text-indigo-300 hover:bg-indigo-500/20"
-              : "bg-white/5 text-slate-500 hover:bg-white/10"
-          }`}
-          aria-label={
-            preferences.notifications
-              ? "Mute notifications"
-              : "Unmute notifications"
-          }
-          title={
-            preferences.notifications
-              ? "Mute notifications"
-              : "Unmute notifications"
-          }
+          onClick={notify.toggle}
+          className={`icon-btn relative w-11! h-11! ${notify.enabled ? "text-accent!" : "text-ink-3!"}`}
+          aria-label={bellLabel}
+          aria-pressed={notify.enabled}
+          title={bellLabel}
         >
-          {preferences.notifications
-            ? <Bell size={20} />
-            : <BellOff size={20} />
-          }
+          {notify.enabled ? <Bell size={19} /> : <BellOff size={19} />}
 
-          {preferences.notifications && (
-            <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-red-500 border border-slate-900" />
+          {notify.enabled && (
+            <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-love" />
           )}
         </button>
 

@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useContext } from 'react'
+import { SettingsContext } from '../context/SettingsContext'
 import "leaflet/dist/leaflet.css"
 import L from 'leaflet'
 import markerIcon from 'leaflet/dist/images/marker-icon.png'
@@ -26,7 +27,13 @@ import {
     MapPinned,
     Cloud,
     RotateCcw,
-    Check
+    Check,
+    Sun,
+    CloudFog,
+    CloudDrizzle,
+    CloudRain,
+    CloudSnow,
+    CloudLightning
 } from 'lucide-react'
 
 const customIcon = L.icon({
@@ -90,16 +97,16 @@ const getWeatherCondition = (code) => {
 
 const getWeatherIcon = (code) => {
 
-    if (code === 0) return '☀️'
-    if ([1, 2].includes(code)) return '🌤️'
-    if (code === 3) return '☁️'
-    if ([45, 48].includes(code)) return '🌫️'
-    if ([51, 53, 55, 56, 57].includes(code)) return '🌦️'
-    if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return '🌧️'
-    if ([71, 73, 75, 77, 85, 86].includes(code)) return '❄️'
-    if ([95, 96, 99].includes(code)) return '⛈️'
+    if (code === 0) return Sun
+    if ([1, 2].includes(code)) return CloudSun
+    if (code === 3) return Cloud
+    if ([45, 48].includes(code)) return CloudFog
+    if ([51, 53, 55, 56, 57].includes(code)) return CloudDrizzle
+    if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return CloudRain
+    if ([71, 73, 75, 77, 85, 86].includes(code)) return CloudSnow
+    if ([95, 96, 99].includes(code)) return CloudLightning
 
-    return '🌡️'
+    return Thermometer
 }
 
 const MapController = ({ location }) => {
@@ -125,6 +132,9 @@ const MapController = ({ location }) => {
 
 const Maps = () => {
 
+    const { preferences } = useContext(SettingsContext)
+    const unit = preferences.temperature
+
     const [search, setSearch] = useState('')
     const [searchResults, setSearchResults] = useState([])
 
@@ -136,7 +146,8 @@ const Maps = () => {
 
     const [error, setError] = useState('')
     const [layerMenu, setLayerMenu] = useState(false)
-    const [mapLayer, setMapLayer] = useState('normal')
+    const [chosenLayer, setMapLayer] = useState(null)
+    const mapLayer = chosenLayer ?? (preferences.theme === 'Dark' ? 'dark' : 'normal')
 
     const [refreshing, setRefreshing] = useState(false)
     const [refreshKey, setRefreshKey] = useState(0)
@@ -165,7 +176,7 @@ const Maps = () => {
                     try {
 
                         const url =
-                            `https://api.open-meteo.com/v1/forecast?latitude=${location.latitude}&longitude=${location.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,pressure_msl&timezone=auto`
+                            `https://api.open-meteo.com/v1/forecast?latitude=${location.latitude}&longitude=${location.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,pressure_msl&timezone=auto&temperature_unit=${unit === 'F' ? 'fahrenheit' : 'celsius'}`
 
                         const response = await fetch(url)
 
@@ -236,7 +247,7 @@ const Maps = () => {
             cancelled = true
         }
 
-    }, [selectedLocation, refreshKey])
+    }, [selectedLocation, refreshKey, unit])
 
 
     // ===============================
@@ -355,11 +366,11 @@ const Maps = () => {
 
                 <div>
 
-                    <h1 className="text-2xl sm:text-3xl font-bold text-white">
+                    <h1 className="page-title">
                         Weather Maps
                     </h1>
 
-                    <p className="text-slate-400 mt-2">
+                    <p className="text-ink-3 mt-1">
                         Explore real-time weather conditions across different locations.
                     </p>
 
@@ -368,7 +379,7 @@ const Maps = () => {
                 <button
                     onClick={refreshWeather}
                     disabled={refreshing}
-                    className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10 transition disabled:opacity-50"
+                    className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-full font-semibold border border-line bg-surface hover:border-accent transition disabled:opacity-50"
                 >
 
                     <RefreshCw
@@ -395,7 +406,7 @@ const Maps = () => {
 
                             <Search
                                 size={20}
-                                className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                                className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-3"
                             />
 
                             <input
@@ -410,7 +421,7 @@ const Maps = () => {
                                 onKeyDown={(e) => {
                                     if (e.key === 'Enter') searchCity()
                                 }}
-                                className="w-full pl-12 pr-4 py-3 rounded-xl bg-slate-900/70 border border-white/10 text-white outline-none focus:border-indigo-400"
+                                className="field w-full pl-12 pr-4 py-3"
                             />
 
                         </div>
@@ -418,7 +429,7 @@ const Maps = () => {
                         <button
                             onClick={searchCity}
                             disabled={searchLoading}
-                            className="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white transition disabled:opacity-50"
+                            className="px-5 py-3 rounded-full font-semibold bg-accent-solid hover:brightness-110 text-white transition disabled:opacity-50"
                         >
                             {searchLoading ? 'Searching...' : 'Search'}
                         </button>
@@ -430,19 +441,19 @@ const Maps = () => {
 
                     {searchResults.length > 0 && (
 
-                        <div className="absolute top-full left-0 right-0 mt-2 z-1000 rounded-xl border border-white/10 bg-slate-900 shadow-2xl overflow-hidden">
+                        <div className="absolute top-full left-0 right-0 mt-2 z-1000 panel rounded-2xl! overflow-hidden">
 
                             {searchResults.map(city => (
 
                                 <button
                                     key={city.id}
                                     onClick={() => selectCity(city)}
-                                    className="w-full flex items-center gap-3 px-4 py-3 text-left text-white hover:bg-indigo-500/20 transition"
+                                    className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-accent-soft transition"
                                 >
 
                                     <MapPin
                                         size={18}
-                                        className="text-indigo-400 shrink-0"
+                                        className="text-accent shrink-0"
                                     />
 
                                     <div>
@@ -451,7 +462,7 @@ const Maps = () => {
                                             {city.name}
                                         </p>
 
-                                        <p className="text-xs text-slate-400">
+                                        <p className="text-xs text-ink-3">
                                             {city.admin1
                                                 ? `${city.admin1}, `
                                                 : ''}
@@ -470,7 +481,7 @@ const Maps = () => {
 
                     {error && (
 
-                        <p className="text-sm text-red-400 mt-2">
+                        <p className="text-sm text-danger mt-2">
                             {error}
                         </p>
 
@@ -485,7 +496,7 @@ const Maps = () => {
 
                     <button
                         onClick={() => setLayerMenu(prev => !prev)}
-                        className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white transition"
+                        className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-3 rounded-full font-semibold border border-line bg-surface hover:border-accent transition"
                     >
 
                         <Layers size={19} />
@@ -496,10 +507,10 @@ const Maps = () => {
 
                     {layerMenu && (
 
-                        <div className="absolute right-0 top-full mt-2 z-1000 w-48 rounded-xl border border-white/10 bg-slate-900 shadow-2xl p-2">
+                        <div className="absolute right-0 top-full mt-2 z-1000 w-48 panel rounded-2xl! p-2">
 
-                            <p className="text-xs text-slate-500 uppercase tracking-wider px-3 py-2">
-                                Choose Map Style
+                            <p className="text-xs text-ink-3 px-3 py-2">
+                                Choose map style
                             </p>
 
                             {Object.entries(mapLayers).map(([key, layer]) => (
@@ -510,13 +521,13 @@ const Maps = () => {
                                         setMapLayer(key)
                                         setLayerMenu(false)
                                     }}
-                                    className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:bg-white/10 transition"
+                                    className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm text-ink-2 hover:bg-surface-2 transition"
                                 >
 
                                     {layer.name}
 
                                     {mapLayer === key && (
-                                        <Check size={16} className="text-indigo-400" />
+                                        <Check size={16} className="text-accent" />
                                     )}
 
                                 </button>
@@ -536,22 +547,22 @@ const Maps = () => {
 
             {selectedLocation && (
 
-                <div className="flex items-center justify-between gap-3 rounded-xl border border-indigo-400/20 bg-indigo-500/10 px-4 py-3">
+                <div className="flex items-center justify-between gap-3 rounded-2xl bg-accent-soft px-4 py-3">
 
                     <div className="flex items-center gap-2 min-w-0">
 
                         <MapPinned
                             size={19}
-                            className="text-indigo-400 shrink-0"
+                            className="text-accent shrink-0"
                         />
 
                         <div className="min-w-0">
 
-                            <p className="text-sm text-white font-medium">
+                            <p className="text-sm font-semibold">
                                 Showing {selectedLocation.name}
                             </p>
 
-                            <p className="text-xs text-slate-400 truncate">
+                            <p className="text-xs text-ink-3 truncate">
                                 {selectedLocation.country}
                             </p>
 
@@ -561,7 +572,7 @@ const Maps = () => {
 
                     <button
                         onClick={resetLocations}
-                        className="flex items-center gap-1.5 text-xs text-slate-300 hover:text-white transition shrink-0"
+                        className="flex items-center gap-1.5 text-xs font-semibold text-ink-2 hover:text-ink transition shrink-0"
                     >
 
                         <RotateCcw size={14} />
@@ -576,7 +587,7 @@ const Maps = () => {
 
             {/* MAP */}
 
-            <div className="w-full h-100 sm:h-125 lg:h-137.5 rounded-3xl overflow-hidden border border-white/10 shadow-xl relative">
+            <div className="w-full h-100 sm:h-125 lg:h-137.5 rounded-3xl overflow-hidden border border-line shadow-xl relative isolate">
 
                 <MapContainer
                     center={[30.3753, 69.3451]}
@@ -627,8 +638,8 @@ const Maps = () => {
 
                                             <>
 
-                                                <p className="text-2xl font-bold mt-2">
-                                                    {weather.icon} {weather.temperature}°C
+                                                <p className="flex items-center gap-2 text-2xl font-bold mt-2">
+                                                    <weather.icon size={22} /> {weather.temperature}°{unit}
                                                 </p>
 
                                                 <p>
@@ -670,11 +681,11 @@ const Maps = () => {
 
                 {/* MAP LEGEND */}
 
-                <div className="absolute bottom-4 left-4 z-500 rounded-xl border border-white/10 bg-slate-950/90 backdrop-blur-xl px-3 py-2">
+                <div className="absolute bottom-4 left-4 z-500 rounded-full border border-line bg-surface px-3 py-2">
 
-                    <p className="text-xs text-slate-300 flex items-center gap-2">
+                    <p className="text-xs font-semibold flex items-center gap-2">
 
-                        <MapPin size={14} className="text-indigo-400" />
+                        <MapPin size={14} className="text-accent" />
 
                         {displayLocations.length} Locations
 
@@ -690,11 +701,11 @@ const Maps = () => {
 
                     <div>
 
-                        <h2 className="text-lg sm:text-xl font-semibold text-white">
+                        <h2 className="panel-title">
                             Weather Across Locations
                         </h2>
 
-                        <p className="text-sm text-slate-400 mt-1">
+                        <p className="panel-sub">
                             Live weather conditions
                         </p>
 
@@ -702,7 +713,7 @@ const Maps = () => {
 
                     {weatherLoading && (
 
-                        <div className="flex items-center gap-2 text-xs text-slate-400">
+                        <div className="flex items-center gap-2 text-xs text-ink-3">
 
                             <RefreshCw size={14} className="animate-spin" />
                             Updating...
@@ -724,30 +735,27 @@ const Maps = () => {
 
                             <div
                                 key={location.id}
-                                className="rounded-2xl border border-white/10 bg-slate-900/60 backdrop-blur-xl p-5 hover:bg-white/5 transition-all duration-300"
+                                className="panel p-5"
                             >
 
                                 {/* CARD HEADER */}
 
                                 <div className="flex items-center justify-between">
 
-                                    <div className="flex items-center gap-2 text-slate-300 min-w-0">
+                                    <div className="flex items-center gap-2 min-w-0">
 
                                         <MapPin
                                             size={17}
-                                            className="text-indigo-400 shrink-0"
+                                            className="text-accent shrink-0"
                                         />
 
-                                        <span className="font-medium truncate">
+                                        <span className="font-bold truncate">
                                             {location.name}
                                         </span>
 
                                     </div>
 
-                                    <CloudSun
-                                        size={22}
-                                        className="text-sky-400 shrink-0"
-                                    />
+
 
                                 </div>
 
@@ -758,13 +766,13 @@ const Maps = () => {
 
                                     <div className="mt-6">
 
-                                        <p className="text-sm text-red-400">
+                                        <p className="text-sm text-danger">
                                             Unable to load weather data.
                                         </p>
 
                                         <button
                                             onClick={refreshWeather}
-                                            className="text-xs text-indigo-400 mt-2 hover:text-indigo-300"
+                                            className="text-xs font-semibold text-accent mt-2"
                                         >
                                             Try again
                                         </button>
@@ -779,46 +787,46 @@ const Maps = () => {
 
                                             <div>
 
-                                                <h3 className="text-4xl font-bold text-white">
-                                                    {weather.temperature}°
+                                                <h3 className="text-5xl font-light tracking-tight">
+                                                    {weather.temperature}°{unit}
                                                 </h3>
 
-                                                <p className="text-xs text-slate-500 mt-1">
-                                                    Feels like {weather.feelsLike}°
+                                                <p className="text-xs text-ink-3 mt-1">
+                                                    Feels like {weather.feelsLike}°{unit}
                                                 </p>
 
                                             </div>
 
-                                            <div className="text-4xl">
-                                                {weather.icon}
+                                            <div className="text-accent">
+                                                <weather.icon size={44} strokeWidth={1.5} />
                                             </div>
 
                                         </div>
 
 
-                                        <p className="text-sm text-slate-300 mt-3">
+                                        <p className="text-sm font-semibold text-ink-2 mt-3">
                                             {weather.condition}
                                         </p>
 
 
                                         {/* EXTRA WEATHER DETAILS */}
 
-                                        <div className="grid grid-cols-2 gap-3 mt-5 pt-4 border-t border-white/10">
+                                        <div className="grid grid-cols-2 gap-3 mt-5 pt-4 border-t border-line">
 
                                             <div className="flex items-center gap-2">
 
                                                 <Droplets
                                                     size={17}
-                                                    className="text-sky-400"
+                                                    className="text-cool"
                                                 />
 
                                                 <div>
 
-                                                    <p className="text-xs text-slate-500">
+                                                    <p className="text-xs text-ink-3">
                                                         Humidity
                                                     </p>
 
-                                                    <p className="text-sm text-white font-medium">
+                                                    <p className="text-sm font-semibold">
                                                         {weather.humidity}%
                                                     </p>
 
@@ -831,16 +839,16 @@ const Maps = () => {
 
                                                 <Wind
                                                     size={17}
-                                                    className="text-indigo-400"
+                                                    className="text-accent"
                                                 />
 
                                                 <div>
 
-                                                    <p className="text-xs text-slate-500">
+                                                    <p className="text-xs text-ink-3">
                                                         Wind
                                                     </p>
 
-                                                    <p className="text-sm text-white font-medium">
+                                                    <p className="text-sm font-semibold">
                                                         {weather.wind} km/h
                                                     </p>
 
@@ -853,16 +861,16 @@ const Maps = () => {
 
                                                 <Thermometer
                                                     size={17}
-                                                    className="text-orange-400"
+                                                    className="text-warm"
                                                 />
 
                                                 <div>
 
-                                                    <p className="text-xs text-slate-500">
+                                                    <p className="text-xs text-ink-3">
                                                         Pressure
                                                     </p>
 
-                                                    <p className="text-sm text-white font-medium">
+                                                    <p className="text-sm font-semibold">
                                                         {weather.pressure} hPa
                                                     </p>
 
@@ -875,16 +883,16 @@ const Maps = () => {
 
                                                 <Cloud
                                                     size={17}
-                                                    className="text-slate-400"
+                                                    className="text-ink-3"
                                                 />
 
                                                 <div>
 
-                                                    <p className="text-xs text-slate-500">
+                                                    <p className="text-xs text-ink-3">
                                                         Wind Direction
                                                     </p>
 
-                                                    <p className="text-sm text-white font-medium">
+                                                    <p className="text-sm font-semibold">
                                                         {weather.windDirection}°
                                                     </p>
 
@@ -898,7 +906,7 @@ const Maps = () => {
 
                                 ) : (
 
-                                    <div className="mt-6 flex items-center gap-2 text-sm text-slate-400">
+                                    <div className="mt-6 flex items-center gap-2 text-sm text-ink-3">
 
                                         <RefreshCw
                                             size={15}
@@ -921,9 +929,9 @@ const Maps = () => {
 
             </div>
 
-            <div className="flex items-start gap-2 text-xs text-slate-500 pb-2">
+            <div className="flex items-start gap-2 text-xs text-ink-3 pb-2">
 
-                <CloudSun size={16} className="shrink-0 text-sky-400" />
+                <CloudSun size={16} className="shrink-0 text-cool" />
 
                 <p>
                     Weather information is provided by Open-Meteo.

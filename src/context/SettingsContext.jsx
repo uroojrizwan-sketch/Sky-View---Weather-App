@@ -10,6 +10,8 @@ const defaultPreferences = {
   temperature: 'C',
   theme: 'Dark',
   notifications: true,
+  morningTime: '07:00',
+  eveningTime: '19:00',
   city: 'Haripur'
 }
 

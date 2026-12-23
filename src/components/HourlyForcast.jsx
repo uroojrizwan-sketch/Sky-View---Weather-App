@@ -1,7 +1,10 @@
-import React, { useContext, useRef, useState } from 'react'
+import React, { useContext } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { WeatherContext } from '../context/WeatherContext'
-import { SettingsContext } from '../context/SettingsContext'
+import useCarousel from '../hooks/useCarousel'
+import Skeleton from './Skeleton'
+import { currentHourIndex, formatHour } from '../utils/time'
+import { Droplet } from 'lucide-react'
 import {
   Sun,
   CloudSun,
@@ -44,29 +47,18 @@ const getWeatherInfo = (code) => {
 const HourlyForcast = () => {
 
   const { weather, loading, error } = useContext(WeatherContext)
-  const { preferences } = useContext(SettingsContext)
-
-  const scrollRef = useRef(null)
-  const [currentPage, setCurrentPage] = useState(0)
-
-  const unit = preferences.temperature
+  const { ref, canPrev, canNext, scrollPrev, scrollNext } = useCarousel()
 
   // Loading
   if (loading) {
-    return (
-      <div className="w-full min-w-0 min-h-80 rounded-3xl border border-white/10 bg-slate-900/50 p-6 flex items-center justify-center">
-        <p className="text-slate-400 animate-pulse">
-          Loading hourly forecast...
-        </p>
-      </div>
-    )
+    return <Skeleton label="Loading hourly forecast" className="min-h-72" />
   }
 
   // Error
   if (error || !weather?.hourly) {
     return (
-      <div className="w-full min-w-0 min-h-80 rounded-3xl border border-white/10 bg-slate-900/50 p-6 flex items-center justify-center">
-        <p className="text-red-400 text-center">
+      <div className="panel w-full min-h-60 p-6 flex items-center justify-center">
+        <p className="text-danger text-center">
           {error || "Hourly forecast unavailable."}
         </p>
       </div>
@@ -75,16 +67,8 @@ const HourlyForcast = () => {
 
   const { hourly, current } = weather
 
-  // Find current hour in API data
-  let startIndex = hourly.time.indexOf(current.time)
-
-  if (startIndex === -1) {
-    startIndex = hourly.time.findIndex(
-      time => time >= current.time
-    )
-  }
-
-  if (startIndex === -1) startIndex = 0
+  // Start from the hour we are currently in
+  const startIndex = currentHourIndex(hourly.time, current.time)
 
   // Next 12 hours
   const hourlyData = hourly.time
@@ -93,170 +77,94 @@ const HourlyForcast = () => {
 
       const actualIndex = startIndex + index
 
-      const date = new Date(time)
-
       const formattedTime = index === 0
         ? "Now"
-        : date.toLocaleTimeString('en-US', {
-            hour: 'numeric',
-            hour12: true
-          })
+        : formatHour(time)
 
       return {
         time: formattedTime,
         temp: Math.round(hourly.temperature_2m[actualIndex]),
         wind: Math.round(hourly.wind_speed_10m[actualIndex]),
-        code: hourly.weather_code[actualIndex]
+        code: hourly.weather_code[actualIndex],
+        rain: hourly.precipitation_probability?.[actualIndex] ?? 0
       }
     })
 
-  // Responsive visible cards
-  const getVisibleCards = () => {
-    if (window.innerWidth >= 1280) return 4
-    if (window.innerWidth >= 640) return 3
-    return 2
-  }
-
-  const scrollNext = () => {
-
-    const container = scrollRef.current
-    if (!container) return
-
-    const card = container.querySelector(".hourly-card")
-    if (!card) return
-
-    const gap = parseFloat(getComputedStyle(container).columnGap) || 0
-    const cardWidth = card.getBoundingClientRect().width
-    const visibleCards = getVisibleCards()
-
-    const totalPages = Math.ceil(hourlyData.length / visibleCards)
-
-    if (currentPage < totalPages - 1) {
-
-      container.scrollBy({
-        left: visibleCards * (cardWidth + gap),
-        behavior: "smooth"
-      })
-
-      setCurrentPage(prev => prev + 1)
-    }
-  }
-
-  const scrollPrev = () => {
-
-    const container = scrollRef.current
-    if (!container) return
-
-    const card = container.querySelector(".hourly-card")
-    if (!card) return
-
-    const gap = parseFloat(getComputedStyle(container).columnGap) || 0
-    const cardWidth = card.getBoundingClientRect().width
-    const visibleCards = getVisibleCards()
-
-    if (currentPage > 0) {
-
-      container.scrollBy({
-        left: -visibleCards * (cardWidth + gap),
-        behavior: "smooth"
-      })
-
-      setCurrentPage(prev => prev - 1)
-    }
-  }
-
-  const totalPages = Math.ceil(
-    hourlyData.length / getVisibleCards()
-  )
-
   return (
 
-    <div className="w-full min-w-0 h-full z-10 rounded-3xl border border-white/10 bg-linear-to-br from-indigo-600/15 via-slate-900/50 to-blue-500/10 backdrop-blur-2xl shadow-xl p-4 sm:p-5 lg:p-5 flex flex-col">
+    <div className="panel w-full p-5 sm:p-6">
 
       {/* Header */}
-      <div className="flex items-center justify-between gap-2 mb-5">
+      <div className="flex items-center justify-between gap-3 mb-4">
 
         <div className="min-w-0">
-          <h2 className="text-lg sm:text-xl font-semibold text-white">
+          <h2 className="panel-title">
             Hourly Forecast
           </h2>
 
-          <p className="text-xs sm:text-sm text-slate-400 mt-1">
+          <p className="panel-sub">
             Next 12 hours
           </p>
         </div>
 
         {/* Navigation Arrows */}
-        <div className="flex items-center gap-1.5 shrink-0">
+        {(canPrev || canNext) && (
+          <div className="flex items-center gap-2 shrink-0">
+            <button onClick={scrollPrev} disabled={!canPrev} className="icon-btn" aria-label="Previous hours">
+              <ChevronLeft size={18} />
+            </button>
 
-          <button
-            onClick={scrollPrev}
-            disabled={currentPage === 0}
-            className="p-1.5 sm:p-2 rounded-full border border-white/10 bg-white/5 text-white hover:bg-white/15 transition disabled:opacity-30 disabled:cursor-not-allowed"
-          >
-            <ChevronLeft size={18} />
-          </button>
-
-          <button
-            onClick={scrollNext}
-            disabled={currentPage >= totalPages - 1}
-            className="p-1.5 sm:p-2 rounded-full border border-white/10 bg-white/5 text-white hover:bg-white/15 transition disabled:opacity-30 disabled:cursor-not-allowed"
-          >
-            <ChevronRight size={18} />
-          </button>
-
-        </div>
+            <button onClick={scrollNext} disabled={!canNext} className="icon-btn" aria-label="Next hours">
+              <ChevronRight size={18} />
+            </button>
+          </div>
+        )}
 
       </div>
 
       {/* Hourly Cards */}
       <div
-        ref={scrollRef}
-        onScroll={() => {
-          const container = scrollRef.current
-          if (!container) return
-
-          const card = container.querySelector(".hourly-card")
-          if (!card) return
-
-          const gap = parseFloat(getComputedStyle(container).columnGap) || 0
-          const step = (card.offsetWidth + gap) * getVisibleCards()
-
-          setCurrentPage(
-            Math.round(container.scrollLeft / step)
-          )
-        }}
-        className="grid grid-flow-col auto-cols-[calc((100%-0.5rem)/3)] sm:auto-cols-[calc((100%-1.5rem)/3)] xl:auto-cols-[calc((100%-2.25rem)/4)] gap-2 sm:gap-3 overflow-x-auto scroll-smooth flex-1 min-h-55 content-stretch [scrollbar-none] [&::-webkit-scrollbar]:hidden"
+        ref={ref}
+        className="grid grid-flow-col auto-cols-[calc((100%-1rem)/3)] sm:auto-cols-[calc((100%-2rem)/5)] md:auto-cols-[calc((100%-2.5rem)/6)] xl:auto-cols-[calc((100%-4.5rem)/10)] gap-2 overflow-x-auto snap-x no-scrollbar"
       >
 
         {hourlyData.map((hour, index) => {
 
           const WeatherIcon = getWeatherInfo(hour.code).icon
+          const isNow = index === 0
 
           return (
 
             <div
               key={hour.time + index}
-              className="hourly-card hover:bg-white/10 transition-all duration-300 cursor-pointer flex flex-col items-center justify-evenly gap-3 rounded-2xl border border-white/10 bg-white/5 p-3 sm:p-4 min-w-0 h-full"
+              className={`relative snap-start flex flex-col items-center gap-3 rounded-full px-2 py-5 min-w-0 ${
+                isNow ? "bg-accent-solid text-white" : "bg-surface-2"
+              }`}
               title={getWeatherInfo(hour.code).label}
             >
 
-              <p className="text-xs sm:text-sm text-slate-400">
+              <p className={`text-sm font-semibold ${isNow ? "text-white" : "text-ink-2"}`}>
                 {hour.time}
               </p>
 
               <WeatherIcon
-                size={32}
-                strokeWidth={1.5}
-                className="text-indigo-200 sm:w-9 sm:h-9"
+                size={30}
+                strokeWidth={1.6}
+                className={isNow ? "text-white" : "text-accent"}
               />
 
-              <h3 className="text-xl sm:text-2xl font-semibold text-white">
+              <h3 className="text-2xl font-medium">
                 {hour.temp}°
               </h3>
 
-              <p className="text-[10px] sm:text-xs text-slate-400 text-center">
-                {hour.wind} km/h wind
+              <p className={`flex items-center gap-1 text-xs font-semibold ${isNow ? "text-white" : "text-cool"}`} title="Chance of rain">
+                <Droplet size={11} fill="currentColor" />
+                {hour.rain}%
+              </p>
+
+              <p className={`text-xs text-center ${isNow ? "text-white/90" : "text-ink-3"}`}>
+                {hour.wind} km/h
+                <span className="sr-only"> wind</span>
               </p>
 
             </div>

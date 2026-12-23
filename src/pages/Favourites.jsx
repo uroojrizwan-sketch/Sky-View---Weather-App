@@ -159,22 +159,22 @@ const Favourites = () => {
 
   return (
 
-    <div className="w-full min-w-0 text-white space-y-6">
+    <div className="w-full min-w-0 space-y-6">
 
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
 
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold">
+          <h1 className="page-title">
             Saved Locations
           </h1>
 
-          <p className="text-slate-400 mt-2">
+          <p className="text-ink-3 mt-1">
             Keep track of weather conditions in your favourite cities.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 px-4 py-2 rounded-xl border border-indigo-400/20 bg-indigo-500/10 text-indigo-300">
+        <div className="flex items-center gap-2 self-start px-4 py-2 rounded-full bg-accent-soft text-accent">
           <Heart size={18} />
 
           <span className="text-sm font-medium">
@@ -189,7 +189,7 @@ const Favourites = () => {
 
         <Search
           size={19}
-          className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+          className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-3"
         />
 
         <input
@@ -197,7 +197,7 @@ const Favourites = () => {
           placeholder="Search saved cities..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full pl-12 pr-4 py-3 rounded-xl bg-slate-900/50 border border-white/10 text-white outline-none focus:border-indigo-400 transition"
+          className="field w-full pl-12 pr-4 py-3"
         />
 
       </div>
@@ -223,15 +223,15 @@ const Favourites = () => {
 
               <div
                 key={city.id}
-                className="group rounded-3xl border border-white/10 bg-slate-900/50 backdrop-blur-xl p-5 hover:border-indigo-400/30 hover:bg-white/5 transition-all duration-300"
+                className="panel p-5 hover:border-accent transition-colors"
               >
 
                 {/* Card Header */}
                 <div className="flex items-center justify-between">
 
-                  <div className="flex items-center gap-2 text-slate-300 min-w-0">
+                  <div className="flex items-center gap-2 min-w-0">
 
-                    <MapPin size={17} className="text-indigo-400 shrink-0" />
+                    <MapPin size={17} className="text-accent shrink-0" />
 
                     <span className="font-semibold truncate">
                       {city.name}
@@ -241,7 +241,7 @@ const Favourites = () => {
 
                   <button
                     onClick={() => removeFavourite(city.id)}
-                    className="p-2 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-400/10 transition shrink-0"
+                    className="p-2 rounded-full text-ink-3 hover:text-danger hover:bg-danger/10 transition shrink-0"
                     title="Remove from favourites"
                     aria-label={`Remove ${city.name} from favourites`}
                   >
@@ -259,33 +259,33 @@ const Favourites = () => {
 
                       <Loader2
                         size={28}
-                        className="animate-spin text-indigo-400"
+                        className="animate-spin text-accent"
                       />
 
                     ) : error ? (
 
-                      <p className="text-sm text-red-400">
+                      <p className="text-sm text-danger">
                         Weather unavailable
                       </p>
 
                     ) : current ? (
 
                       <>
-                        <h2 className="text-4xl font-bold">
+                        <h2 className="text-5xl font-light tracking-tight">
                           {Math.round(current.temperature_2m)}°
-                          <span className="text-lg text-slate-400">
+                          <span className="text-lg text-ink-3 ml-0.5">
                             {unit}
                           </span>
                         </h2>
 
-                        <p className="text-sm text-slate-400 mt-2">
+                        <p className="text-sm text-ink-2 mt-2">
                           {weatherInfo.text}
                         </p>
                       </>
 
                     ) : (
 
-                      <p className="text-sm text-slate-400">
+                      <p className="text-sm text-ink-3">
                         Loading weather...
                       </p>
 
@@ -296,21 +296,21 @@ const Favourites = () => {
                   <WeatherIcon
                     size={55}
                     strokeWidth={1.5}
-                    className="text-sky-400 group-hover:scale-110 transition duration-300 shrink-0"
+                    className="text-accent shrink-0"
                   />
 
                 </div>
 
                 {/* Footer */}
-                <div className="flex items-center justify-between mt-7 pt-4 border-t border-white/10">
+                <div className="flex items-center justify-between mt-6 pt-4 border-t border-line">
 
-                  <span className="text-xs text-slate-500">
+                  <span className="text-xs text-ink-3">
                     {city.country}
                   </span>
 
-                  <div className="flex items-center gap-2 text-xs text-slate-400">
+                  <div className="flex items-center gap-2 text-xs text-ink-2">
 
-                    <Wind size={15} className="text-indigo-400" />
+                    <Wind size={15} className="text-accent" />
 
                     {current
                       ? `${Math.round(current.wind_speed_10m)} km/h`
@@ -331,19 +331,19 @@ const Favourites = () => {
       ) : (
 
         /* Empty State */
-        <div className="flex flex-col items-center justify-center text-center py-16 px-5 rounded-3xl border border-white/10 bg-slate-900/30">
+        <div className="flex flex-col items-center justify-center text-center py-16 px-5 panel">
 
-          <div className="w-16 h-16 rounded-2xl bg-indigo-500/10 flex items-center justify-center mb-5">
+          <div className="w-16 h-16 rounded-full bg-accent-soft flex items-center justify-center mb-5">
 
             {favourites.length === 0 ? (
-              <Heart size={30} className="text-indigo-400" />
+              <Heart size={30} className="text-accent" />
             ) : (
-              <Search size={30} className="text-indigo-400" />
+              <Search size={30} className="text-accent" />
             )}
 
           </div>
 
-          <h2 className="text-xl font-semibold text-white">
+          <h2 className="text-xl font-semibold">
 
             {favourites.length === 0
               ? "No Saved Locations"
@@ -352,7 +352,7 @@ const Favourites = () => {
 
           </h2>
 
-          <p className="text-sm text-slate-400 mt-2 max-w-sm">
+          <p className="text-sm text-ink-3 mt-2 max-w-sm">
 
             {favourites.length === 0
               ? "You haven't saved any cities yet. Visit Dashboard and add your favourite cities."

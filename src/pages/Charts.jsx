@@ -1,7 +1,7 @@
 import React, { useContext } from 'react'
 import WeatherChart from '../components/WeatherChart'
+import AnalyticsPanels from '../components/AnalyticsPanels'
 import {
-  CloudSun,
   CloudRain,
   Droplets,
   Wind,
@@ -40,15 +40,15 @@ const Charts = () => {
       title: "Average Temperature",
       value: avgTemp !== null ? `${Math.round(avgTemp)}°${unit}` : '--',
       icon: Thermometer,
-      color: "text-orange-400",
-      bg: "bg-orange-400/10"
+      color: "text-warm",
+      bg: "bg-warm/12"
     },
     {
       title: "Average Humidity",
       value: avgHumidity !== null ? `${Math.round(avgHumidity)}%` : '--',
       icon: Droplets,
-      color: "text-sky-400",
-      bg: "bg-sky-400/10"
+      color: "text-cool",
+      bg: "bg-cool/12"
     },
     {
       title: "Rainfall",
@@ -56,47 +56,47 @@ const Charts = () => {
         ? `${totalRainfall.toFixed(1)} mm`
         : '--',
       icon: CloudRain,
-      color: "text-blue-400",
-      bg: "bg-blue-400/10"
+      color: "text-violet",
+      bg: "bg-violet/12"
     },
     {
       title: "Wind Speed",
       value: avgWind !== null ? `${Math.round(avgWind)} km/h` : '--',
       icon: Wind,
-      color: "text-purple-400",
-      bg: "bg-purple-400/10"
+      color: "text-good",
+      bg: "bg-good/12"
     }
   ]
 
   return (
-    <div className="w-full min-w-0 text-white">
+    <div className="w-full min-w-0">
 
       <main className="w-full space-y-6">
 
         {/* Header */}
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold">
+          <h1 className="page-title">
             Weather Analytics
           </h1>
 
-          <p className="text-slate-400 mt-2">
+          <p className="text-ink-3 mt-1">
             Explore weather patterns and detailed statistics.
           </p>
         </div>
 
         {/* Loading / Error */}
         {loading ? (
-          <div className="p-6 text-slate-400 animate-pulse">
+          <div className="panel p-6 text-ink-3 animate-pulse">
             Loading weather statistics...
           </div>
         ) : error || !weather ? (
-          <div className="p-6 text-red-400">
+          <div className="panel p-6 text-danger">
             {error || 'Weather data unavailable.'}
           </div>
         ) : (
           <>
             {/* Statistics Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
 
               {stats.map((item, index) => {
                 const Icon = item.icon
@@ -104,12 +104,12 @@ const Charts = () => {
                 return (
                   <div
                     key={index}
-                    className="rounded-2xl border border-white/10 bg-slate-900/50 backdrop-blur-xl p-5 hover:bg-white/5 transition"
+                    className="panel p-5"
                   >
 
                     <div className="flex items-center justify-between">
 
-                      <p className="text-sm text-slate-400">
+                      <p className="text-sm text-ink-2">
                         {item.title}
                       </p>
 
@@ -119,7 +119,7 @@ const Charts = () => {
 
                     </div>
 
-                    <h2 className="text-3xl font-bold mt-5">
+                    <h2 className="text-4xl font-medium tracking-tight mt-4">
                       {item.value}
                     </h2>
 
@@ -134,42 +134,10 @@ const Charts = () => {
         {/* Temperature Chart */}
         <WeatherChart />
 
-        {/* Rainfall and Weather Insights */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-
-          <div className="rounded-3xl border border-white/10 bg-slate-900/50 backdrop-blur-xl p-6">
-
-            <div className="flex items-center gap-3 mb-3">
-              <CloudRain className="text-sky-400" size={24} />
-
-              <h2 className="text-lg font-semibold">
-                Rainfall Analysis
-              </h2>
-            </div>
-
-            <p className="text-sm text-slate-400">
-              Rainfall trends and precipitation statistics.
-            </p>
-
-          </div>
-
-          <div className="rounded-3xl border border-white/10 bg-slate-900/50 backdrop-blur-xl p-6">
-
-            <div className="flex items-center gap-3 mb-3">
-              <CloudSun className="text-orange-400" size={24} />
-
-              <h2 className="text-lg font-semibold">
-                Weather Insights
-              </h2>
-            </div>
-
-            <p className="text-sm text-slate-400">
-              Detailed weather conditions and environmental patterns.
-            </p>
-
-          </div>
-
-        </div>
+        {/* Rainfall, humidity and insights */}
+        {!loading && !error && weather && (
+          <AnalyticsPanels weather={weather} unit={unit} />
+        )}
 
       </main>
 

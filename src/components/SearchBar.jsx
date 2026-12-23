@@ -95,7 +95,13 @@ const SearchBar = () => {
   // Select city
   const handleSelectCity = (city) => {
     updateSettings({
-      city: city.name
+      city: city.name,
+      place: {
+        name: city.name,
+        country: city.country || '',
+        latitude: city.latitude,
+        longitude: city.longitude
+      }
     })
 
     setQuery('')
@@ -162,7 +168,7 @@ const SearchBar = () => {
   return (
     <div
       ref={searchRef}
-      className="relative z-100 w-full sm:w-72 lg:w-80"
+      className="relative z-100 w-full sm:w-72 xl:w-96"
     >
 
       {/* Search Input */}
@@ -171,17 +177,17 @@ const SearchBar = () => {
         className="relative z-100"
       >
 
-        <div className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xl focus-within:border-indigo-400/50 z-100 transition-all duration-300">
+        <div className="field flex items-center gap-3 px-4 h-11">
 
           {loading ? (
             <Loader2
               size={20}
-              className="text-indigo-400 z-100 animate-spin shrink-0"
+              className="text-accent animate-spin shrink-0"
             />
           ) : (
             <Search
               size={20}
-              className="text-slate-400 z-100 shrink-0"
+              className="text-ink-3 shrink-0"
             />
           )}
 
@@ -201,7 +207,7 @@ const SearchBar = () => {
             }}
             placeholder="Search your city..."
             autoComplete="off"
-            className="w-full min-w-0 bg-transparent z-100 outline-none text-white placeholder:text-slate-500"
+            className="w-full min-w-0 bg-transparent outline-none! text-ink placeholder:text-ink-3"
             aria-label="Search city"
             aria-expanded={showSuggestions}
             aria-controls="city-suggestions"
@@ -220,17 +226,17 @@ const SearchBar = () => {
       {showSuggestions && query.trim() && (
         <div
           id="city-suggestions"
-          className="absolute top-full left-0 right-0 mt-2 z-999 rounded-2xl border border-white/10 bg-slate-900 shadow-2xl overflow-hidden"
+          className="absolute top-full left-0 right-0 mt-2 z-999 panel rounded-2xl! overflow-hidden"
         >
 
           {loading && suggestions.length === 0 && (
-            <div className="p-4 text-sm text-slate-400 text-center">
+            <div className="p-4 text-sm text-ink-3 text-center">
               Searching cities...
             </div>
           )}
 
           {!loading && error && (
-            <div className="p-4 text-sm text-red-400 text-center">
+            <div className="p-4 text-sm text-danger text-center">
               {error}
             </div>
           )}
@@ -238,7 +244,7 @@ const SearchBar = () => {
           {!loading &&
             !error &&
             suggestions.length === 0 && (
-              <div className="p-4 text-sm text-slate-400 text-center">
+              <div className="p-4 text-sm text-ink-3 text-center">
                 No cities found.
               </div>
             )}
@@ -250,25 +256,25 @@ const SearchBar = () => {
               type="button"
               onClick={() => handleSelectCity(city)}
               onMouseEnter={() => setActiveIndex(index)}
-              className={`w-full flex items-center gap-3 p-4 text-left border-b border-white/5 last:border-0 transition ${
+              className={`w-full flex items-center gap-3 p-4 text-left border-b border-line last:border-0 transition-colors ${
                 activeIndex === index
-                  ? 'bg-indigo-500/20'
-                  : 'hover:bg-white/10'
+                  ? 'bg-accent-soft'
+                  : 'hover:bg-surface-2'
               }`}
             >
 
               <MapPin
                 size={18}
-                className="text-indigo-400 shrink-0"
+                className="text-accent shrink-0"
               />
 
               <div className="min-w-0 ">
 
-                <p className="text-sm font-medium text-white truncate">
+                <p className="text-sm font-semibold text-ink truncate">
                   {city.name}
                 </p>
 
-                <p className="text-xs text-slate-400 truncate">
+                <p className="text-xs text-ink-3 truncate">
                   {[
                     city.admin1,
                     city.country

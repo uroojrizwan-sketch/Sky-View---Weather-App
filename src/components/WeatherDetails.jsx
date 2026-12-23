@@ -1,19 +1,16 @@
 import React, { useContext } from 'react'
 import { Droplets, Wind, Eye, Sun } from "lucide-react"
 import { WeatherContext } from '../context/WeatherContext'
+import Skeleton from './Skeleton'
 const WeatherDetails = () => {
   const { weather, loading, error } = useContext(WeatherContext)
   if (loading && !weather) {
-    return (
-      <section className="rounded-3xl border border-white/10 bg-slate-900/50 p-6 text-slate-400">
-        Loading weather details...
-      </section>
-    )
+    return <Skeleton label="Loading weather details" className="min-h-96" />
   }
 
   if (error && !weather) {
     return (
-      <section className="rounded-3xl border border-white/10 bg-slate-900/50 p-6 text-red-400">
+      <section className="panel p-6 text-danger">
         {error}
       </section>
     )
@@ -68,113 +65,90 @@ const WeatherDetails = () => {
     return 'Extreme'
   }
 
+  const tiles = [
+    {
+      label: 'Humidity',
+      value: humidity,
+      suffix: '%',
+      note: getHumidityStatus(humidity),
+      icon: Droplets,
+      color: 'text-cool',
+      level: humidity
+    },
+    {
+      label: 'Wind Speed',
+      value: windSpeed,
+      suffix: 'km/h',
+      note: getWindStatus(windSpeed),
+      icon: Wind,
+      color: 'text-good',
+      level: (windSpeed / 60) * 100
+    },
+    {
+      label: 'Visibility',
+      value: visibility,
+      suffix: 'km',
+      note: visibilityValue == null
+        ? 'Data unavailable'
+        : visibilityValue >= 10000
+          ? 'Clear visibility'
+          : visibilityValue >= 4000
+            ? 'Moderate visibility'
+            : 'Low visibility',
+      icon: Eye,
+      color: 'text-violet',
+      level: (visibilityValue / 10000) * 100
+    },
+    {
+      label: 'UV Index',
+      value: uvIndex ?? '--',
+      suffix: '',
+      note: uvIndex == null ? 'Data unavailable' : getUVStatus(uvIndex),
+      icon: Sun,
+      color: 'text-sun',
+      level: ((uvIndex ?? 0) / 11) * 100
+    }
+  ]
+
   return (
-    <section className="bg-linear-to-br from-indigo-600/15 via-slate-900/70 to-blue-500/10 sm:p-8 rounded-3xl border border-white/10 backdrop-blur-2xl p-6 shadow-xl">
+    <section className="panel p-5 sm:p-6 flex flex-col">
 
       <div>
-        <h2 className="text-xl font-semibold">
+        <h2 className="panel-title">
           Weather Details
         </h2>
 
-        <p className="text-sm text-slate-400 mt-1">
+        <p className="panel-sub">
           Today's weather highlights
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
+      <div className="grid grid-cols-2 gap-3 mt-5 flex-1">
+        {tiles.map(({ label, value, suffix, note, icon: Icon, color, level }) => (
+          <div key={label} className="rounded-2xl bg-surface-2 p-4 flex flex-col justify-between gap-3 min-w-0">
 
-        {/* Humidity */}
-        <div className="rounded-2xl border border-white/10 bg-white/5 p-4 hover:bg-white/10 transition-all duration-300">
+            <div className="flex items-center gap-2">
+              <Icon size={18} className={`${color} shrink-0`} />
+              <span className="text-sm text-ink-2 truncate">{label}</span>
+            </div>
 
-          <div className="flex items-center justify-between">
-            <Droplets size={22} className="text-blue-400" />
+            <h3 className="text-3xl font-medium tracking-tight">
+              {value}
+              <span className="text-sm text-ink-3 ml-1 font-sans">{suffix}</span>
+            </h3>
 
-            <span className="text-xs text-slate-500">
-              Humidity
-            </span>
+            <div>
+              <div className="h-1.5 rounded-full bg-line overflow-hidden" aria-hidden="true">
+                <div
+                  className={`h-full rounded-full bg-current ${color}`}
+                  style={{ width: `${Math.min(100, Math.max(0, level || 0))}%` }}
+                />
+              </div>
+              <p className="text-xs text-ink-3 mt-2">{note}</p>
+            </div>
+
           </div>
-
-          <h3 className="text-2xl font-semibold mt-5">
-            {humidity}%
-          </h3>
-
-          <p className="text-xs text-slate-400 mt-1">
-            {getHumidityStatus(humidity)}
-          </p>
-
-        </div>
-
-        {/* Wind Speed */}
-        <div className="rounded-2xl border border-white/10 bg-white/5 p-4 hover:bg-white/10 transition-all duration-300">
-
-          <div className="flex items-center justify-between">
-            <Wind size={22} className="text-cyan-400" />
-
-            <span className="text-xs text-slate-500">
-              Wind Speed
-            </span>
-          </div>
-
-          <h3 className="text-2xl font-semibold mt-5">
-            {windSpeed} km/h
-          </h3>
-
-          <p className="text-xs text-slate-400 mt-1">
-            {getWindStatus(windSpeed)}
-          </p>
-
-        </div>
-
-        {/* Visibility */}
-        <div className="rounded-2xl border border-white/10 bg-white/5 p-4 hover:bg-white/10 transition-all duration-300">
-
-          <div className="flex items-center justify-between">
-            <Eye size={22} className="text-emerald-400" />
-
-            <span className="text-xs text-slate-500">
-              Visibility
-            </span>
-          </div>
-
-          <h3 className="text-2xl font-semibold mt-5">
-            {visibility} km
-          </h3>
-
-          <p className="text-xs text-slate-400 mt-1">
-            {visibilityValue == null
-              ? 'Data unavailable'
-              : visibilityValue >= 10000
-                ? 'Clear visibility'
-                : visibilityValue >= 4000
-                  ? 'Moderate visibility'
-                  : 'Low visibility'}
-          </p>
-
-        </div>
-
-        {/* UV Index */}
-        <div className="rounded-2xl border border-white/10 bg-white/5 p-4 hover:bg-white/10 transition-all duration-300">
-
-          <div className="flex items-center justify-between">
-            <Sun size={22} className="text-orange-400" />
-
-            <span className="text-xs text-slate-500">
-              UV Index
-            </span>
-          </div>
-
-          <h3 className="text-2xl font-semibold mt-5">
-            {uvIndex ?? '--'}
-          </h3>
-
-          <p className="text-xs text-slate-400 mt-1">
-            {uvIndex == null
-              ? 'Data unavailable'
-              : getUVStatus(uvIndex)}
-          </p>
-
-        </div>
-
+        ))}
       </div>
 
     </section>

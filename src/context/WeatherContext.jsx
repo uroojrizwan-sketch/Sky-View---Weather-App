@@ -1,4 +1,4 @@
-import React, {createContext,useCallback,useContext, useEffect, useState} from 'react'
+import React, {createContext,useCallback,useContext, useEffect, useRef, useState} from 'react'
 import { SettingsContext } from './SettingsContext'
 import { fetchWeatherByCity } from '../services/weatherService'
 export const WeatherContext = createContext(null)
@@ -8,28 +8,40 @@ const WeatherProvider = ({ children }) => {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
-  const fetchWeather = useCallback(async (signal) => {
+  const latest = useRef(0)
+  const [refreshing, setRefreshing] = useState(false)
+
+  const fetchWeather = useCallback(async (signal, silent = false) => {
+    const request = ++latest.current
     try {
-      setLoading(true)
-      setError(null)
+      if (silent) setRefreshing(true)
+      else {
+        setLoading(true)
+        setError(null)
+      }
 
       const data = await fetchWeatherByCity(
         preferences.city,
         preferences.temperature,
-        signal
+        signal,
+        preferences.place?.name === preferences.city ? preferences.place : undefined
       )
 
+      // A newer request has started, so ignore this answer
+      if (request !== latest.current) return
       setWeather(data)
+      setError(null)
     } catch (err) {
-      if (err.name !== 'AbortError') {
+      if (err.name !== 'AbortError' && !silent && request === latest.current) {
         setError(err.message || 'Something went wrong.')
       }
     } finally {
-      if (!signal?.aborted) {
+      if (request === latest.current && !signal?.aborted) {
+        setRefreshing(false)
         setLoading(false)
       }
     }
-  }, [preferences.city, preferences.temperature])
+  }, [preferences.city, preferences.temperature, preferences.place])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -41,9 +53,7 @@ const WeatherProvider = ({ children }) => {
     }
   }, [fetchWeather])
 
-  const refreshWeather = () => {
-    fetchWeather()
-  }
+  const refreshWeather = useCallback(() => fetchWeather(undefined, true), [fetchWeather])
 
   return (
     <WeatherContext.Provider
@@ -51,7 +61,8 @@ const WeatherProvider = ({ children }) => {
         weather,
         loading,
         error,
-        refreshWeather
+        refreshWeather,
+        refreshing
       }}
     >
       {children}

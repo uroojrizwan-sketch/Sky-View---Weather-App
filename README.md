@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <strong>A modern, responsive, and interactive weather application that helps users explore real-time weather conditions and forecasts for cities around the world.</strong>
+  <strong>A modern, responsive, and interactive weather application for exploring weather conditions and forecasts around the world.</strong>
 </p>
 
 <p align="center">
@@ -19,13 +19,11 @@
 
 ## 🌍 About SkyView
 
-**SkyView** is a modern weather forecasting web application designed to provide users with accurate and up-to-date weather information through a clean, interactive, and user-friendly interface.
+**SkyView** is a modern weather forecasting web application designed to provide useful weather information through a clean, interactive, and user-friendly interface.
 
-The application allows users to search for cities worldwide, explore current weather conditions, view hourly and weekly forecasts, save their favourite cities, and customize their weather experience.
+Users can search for cities around the world, explore current weather conditions, view hourly and 7-day forecasts, save their favourite cities, and customize their weather experience.
 
-SkyView focuses on combining useful weather information with a smooth user experience, responsive design, and dynamic weather visuals.
-
-Whether you want to check the current temperature, explore upcoming weather conditions, or keep track of your favourite locations, SkyView brings everything together in one place.
+SkyView combines real-time weather data, interactive visualizations, responsive layouts, and helpful features in one application.
 
 ---
 
@@ -33,15 +31,15 @@ Whether you want to check the current temperature, explore upcoming weather cond
 
 ### 🌡️ Real-Time Weather Information
 - Search for cities around the world.
-- Get current weather conditions for selected locations.
-- Display current temperature and weather descriptions.
-- View feels-like temperature.
-- Check minimum and maximum temperatures.
-- Access detailed weather information.
+- View current weather conditions.
+- Display temperature and weather descriptions.
+- Check feels-like temperature.
+- View minimum and maximum temperatures.
+- Get detailed weather information.
 
 ### 📊 Detailed Weather Statistics
 
-SkyView provides additional weather details, including:
+Explore important weather information, including:
 
 - Humidity
 - Wind Speed
@@ -53,77 +51,91 @@ SkyView provides additional weather details, including:
 - Explore upcoming hourly weather conditions.
 - View temperature changes throughout the day.
 - Check weather conditions for upcoming hours.
-- Understand how the weather changes over time.
+- Understand how weather changes over time.
 
 ### 📅 7-Day Weather Forecast
-- View weather predictions for the upcoming seven days.
-- Check daily temperature information.
+- View forecasts for the upcoming seven days.
+- Check daily temperatures.
 - Explore expected weather conditions.
 - Plan activities according to upcoming forecasts.
 
 ### ❤️ Favourite Cities
-- Add cities to your favourites using the Heart icon.
-- Remove cities from your favourite list.
-- Quickly access saved locations.
-- Manage favourite cities from the dedicated favourites section.
+- Add cities to favourites.
+- Remove saved cities.
+- Quickly access favourite locations.
+- Manage saved locations from the favourites section.
 
-### 💾 Local Storage Integration
-SkyView uses browser Local Storage to preserve important user preferences and saved information.
-
-- Favourite cities remain saved after refreshing the page.
-- User preferences are stored locally.
-- Theme preferences are preserved.
-- Temperature unit preferences are maintained.
-- Saved settings remain available when the user revisits the application.
+### 💾 Local Storage
+- Save favourite cities in the browser.
+- Remember user preferences.
+- Preserve theme settings.
+- Maintain temperature unit preferences.
+- Keep saved information after refreshing the page.
 
 ### 🌗 Dark & Light Mode
 - Switch between dark and light themes.
 - Enjoy a comfortable viewing experience.
-- Theme preferences are saved locally.
-- Experience a visually consistent interface across both modes.
+- Save theme preferences locally.
 
-### 🎨 Dynamic Weather Interface
+### 📍 Current Location
+- Use device location to find local weather.
+- Request location permission from the user.
+- Convert geographical coordinates into a town name using BigDataCloud.
+
+### 🔔 Notifications & Background Features
+- Weather notifications on supported browsers.
+- Service worker support.
+- Background forecast updates where browser capabilities allow.
+- Notification functionality while the application is open or running in a background tab.
+
+**Note:** Notifications and location access require HTTPS or localhost. Background updates when the app is closed depend on browser support for periodic background sync. Guaranteed push notification delivery requires a push server.
+
+### 📱 Progressive Web App (PWA)
+- Installable application on supported browsers and devices.
+- Service worker integration.
+- App manifest and application icons.
+- Improved app-like experience.
+
+### 🎨 Modern User Interface
 - Weather-related icons and visuals.
 - Interactive weather cards.
 - Clean dashboard layout.
 - Modern gradients and styling.
-- Visually organized weather information.
+- Organized weather information.
 
-### 📱 Fully Responsive Design
+### 📱 Responsive Design
 - Desktop-friendly interface.
 - Tablet responsiveness.
 - Mobile-friendly layouts.
 - Responsive navigation and weather cards.
-- Consistent experience across different screen sizes.
 
 ### ⚡ Additional Features
-- Loading states while fetching weather information.
+- Loading states while fetching weather data.
 - Error handling for unsuccessful requests.
-- Celsius and Fahrenheit temperature conversion.
-- Interactive navigation between application pages.
+- Celsius and Fahrenheit conversion.
+- Interactive navigation.
 - Dynamic weather data rendering.
 
 ---
 
 ## 🛠️ Technologies Used
 
-SkyView is developed using modern frontend technologies and libraries.
-
 | Technology | Purpose |
 |---|---|
 | React 19 | Building reusable UI components |
-| JavaScript ES6+ | Application logic and functionality |
-| Vite | Development server and production build |
-| Tailwind CSS 4 | Responsive styling and UI design |
-| React Router DOM | Navigation and page routing |
+| JavaScript ES6+ | Application logic |
+| Vite 6 | Development server and production build |
+| Tailwind CSS 4 | Responsive styling |
+| React Router DOM | Page navigation |
 | Open-Meteo API | Weather data and city search |
-| Fetch API | Retrieving weather information |
-| React Hooks | State management and component lifecycle |
-| Context API | Sharing application state |
-| Local Storage | Saving user preferences and favourites |
-| Lucide React | Icons and interface elements |
+| Fetch API | API requests |
+| React Hooks | State and component lifecycle |
+| Context API | Shared application state |
+| Local Storage | Saving preferences and favourites |
+| Lucide React | Icons |
 | Recharts | Weather data visualization |
-| Leaflet | Interactive map functionality |
+| Leaflet | Interactive maps |
+| Service Worker | Background and PWA-related features |
 
 ---
 
@@ -131,7 +143,7 @@ SkyView is developed using modern frontend technologies and libraries.
 
 SkyView uses the **Open-Meteo API** to retrieve weather information.
 
-Open-Meteo provides weather forecasting and geocoding services, allowing the application to search for locations and retrieve weather information using geographical coordinates.
+Open-Meteo provides weather forecasting and geocoding services, allowing the application to search for locations and retrieve weather data using geographical coordinates.
 
 ### APIs Used
 
@@ -149,14 +161,20 @@ https://api.open-meteo.com/v1/forecast
 
 ### How API Integration Works
 
-1. The user enters a city name in the search field.
+1. The user enters a city name.
 2. The Geocoding API searches for the requested location.
 3. Latitude and longitude are retrieved.
 4. The Forecast API uses these coordinates to fetch weather information.
-5. React updates the interface with the retrieved data.
+5. React updates the application with the retrieved data.
 6. Weather information is displayed through interactive components.
 
 **Note:** Open-Meteo does not require an API key for its free non-commercial access.
+
+### Location Services
+
+SkyView can also use the device's location when the user grants permission.
+
+BigDataCloud is used for reverse geocoding to convert geographical coordinates into a town name.
 
 ---
 
@@ -168,20 +186,22 @@ The project follows a component-based React architecture to keep the application
 Sky-View---Weather-App/
 │
 ├── public/
+│   ├── icons/
+│   ├── manifest.json
+│   └── ...
 │
 ├── src/
-│   │
 │   ├── assets/
-│   │
 │   ├── components/
-│   │
 │   ├── context/
-│   │
+│   ├── hooks/
 │   ├── pages/
-│   │
+│   ├── services/
+│   ├── utils/
 │   ├── App.jsx
 │   ├── main.jsx
-│   └── index.css
+│   ├── index.css
+│   └── sw.js
 │
 ├── .gitignore
 ├── eslint.config.js
@@ -189,11 +209,10 @@ Sky-View---Weather-App/
 ├── package.json
 ├── package-lock.json
 ├── vite.config.js
-│
 └── README.md
 ```
 
-*Note: This is a representative project structure. Individual folders and component names may vary depending on the actual implementation.*
+*Note: This is a representative project structure. Individual files and folders may vary depending on the implementation.*
 
 ---
 
@@ -203,7 +222,7 @@ Follow these steps to run SkyView on your local machine.
 
 ### Prerequisites
 
-Make sure you have the following installed:
+Make sure you have installed:
 
 - Node.js
 - npm
@@ -236,7 +255,7 @@ npm run dev
 
 ### 5. Open the Application
 
-After starting the development server, open the local URL displayed in your terminal.
+Open the local URL displayed in your terminal.
 
 Usually:
 
@@ -278,15 +297,15 @@ SkyView can be deployed using **Vercel**.
 4. Select Vite as the framework preset.
 5. Set the build command to `npm run build`.
 6. Set the output directory to `dist`.
-7. Click Deploy.
+7. Deploy the application.
 
-Vercel will build and deploy the application.
+Vercel can automatically deploy future updates when the connected GitHub repository receives changes on the configured production branch.
 
 ---
 
 ## 🧠 Key Concepts Practiced
 
-This project provided practical experience with several important frontend development concepts.
+This project provided practical experience with important frontend development concepts.
 
 - React component-based architecture.
 - React Hooks (`useState`, `useEffect`, `useContext`).
@@ -296,12 +315,13 @@ This project provided practical experience with several important frontend devel
 - Dynamic rendering of API data.
 - Conditional rendering.
 - React Router DOM.
-- Reusable components.
-- State management.
+- Reusable UI components.
 - Browser Local Storage.
 - Responsive web design.
 - Temperature conversion logic.
-- Error and loading state management.
+- Loading and error state management.
+- Service workers and PWA concepts.
+- Browser location and notification permissions.
 - Git and GitHub version control.
 - Production builds and deployment.
 
@@ -320,6 +340,8 @@ Through this project, I explored how to:
 - Implement persistent user preferences.
 - Create reusable UI components.
 - Design responsive interfaces.
+- Work with browser APIs.
+- Implement PWA-related features.
 - Deploy a React application for production.
 
 ---
@@ -340,7 +362,7 @@ Some ideas for future enhancements include:
 
 **Urooj Rizwan**
 
-Frontend Development Learner | React Developer
+Frontend Developer | React Developer
 
 This project represents my practical learning experience with React, JavaScript, API integration, responsive design, and modern frontend development.
 

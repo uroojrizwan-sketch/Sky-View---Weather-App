@@ -2,18 +2,13 @@ import React, { useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import Sidebar from "../components/Sidebar"
 import Navbar from "../components/Navbar"
+import Notifier from "../components/Notifier"
 
 const MainLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
   return (
     <div className="min-h-screen flex relative app-background">
-
-      {/* Background Effects */}
-      <div className="fixed inset-0 pointer-events-none">
-        <div className="absolute -top-40 -left-40 w-96 h-96 bg-indigo-600/15 rounded-full blur-[120px]" />
-        <div className="absolute top-1/3 right-0 w-96 h-96 bg-blue-500/10 rounded-full blur-[120px]" />
-      </div>
 
       {/* Sidebar */}
       <Sidebar
@@ -29,8 +24,10 @@ const MainLayout = () => {
           <Navbar onMenuClick={() => setSidebarOpen(true)} />
         </div>
 
+        <Notifier />
+
         {/* Page Content */}
-        <main className="relative z-0 p-4 sm:p-6 lg:p-8">
+        <main className="relative z-0 p-4 sm:p-6 lg:px-8 lg:pb-10 w-full max-w-[1400px] mx-auto">
           <Outlet />
         </main>
 

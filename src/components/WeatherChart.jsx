@@ -10,6 +10,7 @@ import {
 } from 'recharts'
 import { WeatherContext } from '../context/WeatherContext'
 import { SettingsContext } from '../context/SettingsContext'
+import Skeleton from './Skeleton'
 const WeatherChart = () => {
   const { weather, loading, error } = useContext(WeatherContext)
   const { preferences } = useContext(SettingsContext)
@@ -17,20 +18,14 @@ const WeatherChart = () => {
 
   // Loading State
   if (loading) {
-    return (
-      <div className="w-full min-w-0 min-h-80 rounded-3xl border border-white/10 bg-slate-900/50 p-6 flex items-center justify-center">
-        <p className="text-slate-400 animate-pulse">
-          Loading weekly temperature trend...
-        </p>
-      </div>
-    )
+    return <Skeleton label="Loading weekly temperature trend" className="min-h-96" />
   }
 
   // Error State
   if (error || !weather?.daily) {
     return (
-      <div className="w-full min-w-0 min-h-80 rounded-3xl border border-white/10 bg-slate-900/50 p-6 flex items-center justify-center">
-        <p className="text-red-400 text-center">
+      <div className="panel w-full min-h-80 p-6 flex items-center justify-center">
+        <p className="text-danger text-center">
           {error || "Weekly chart data unavailable."}
         </p>
       </div>
@@ -58,16 +53,16 @@ const WeatherChart = () => {
   })
 
   return (
-    <div className="w-full min-w-0 rounded-3xl border border-white/10 bg-slate-900/50 backdrop-blur-2xl p-5 sm:p-6">
+    <div className="panel w-full p-5 sm:p-6 flex flex-col">
 
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
 
         <div>
-          <h2 className="text-xl font-semibold text-white">
+          <h2 className="panel-title">
             Weekly Temperature Trend
           </h2>
 
-          <p className="text-sm text-slate-400 mt-1">
+          <p className="panel-sub">
             Temperature changes over 7 days
           </p>
         </div>
@@ -75,13 +70,13 @@ const WeatherChart = () => {
         <div className="flex items-center gap-4">
 
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
-            <span className="text-xs text-slate-400">Max</span>
+            <span className="w-2.5 h-2.5 rounded-full bg-warm"></span>
+            <span className="text-xs text-ink-3">Max</span>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-purple-400"></span>
-            <span className="text-xs text-slate-400">Min</span>
+            <span className="w-2.5 h-2.5 rounded-full bg-cool"></span>
+            <span className="text-xs text-ink-3">Min</span>
           </div>
 
         </div>
@@ -89,7 +84,7 @@ const WeatherChart = () => {
       </div>
 
       {/* Weekly Chart */}
-      <div className="w-full h-70 sm:h-82.5">
+      <div className="w-full h-70 sm:h-82.5 xl:grow">
 
         <ResponsiveContainer width="100%" height="100%">
 
@@ -101,35 +96,34 @@ const WeatherChart = () => {
             <defs>
 
               <linearGradient id="maxGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#38bdf8" stopOpacity={0.3} />
-                <stop offset="100%" stopColor="#38bdf8" stopOpacity={0} />
+                <stop offset="0%" stopColor="var(--warm)" stopOpacity={0.3} />
+                <stop offset="100%" stopColor="var(--warm)" stopOpacity={0} />
               </linearGradient>
 
               <linearGradient id="minGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#a78bfa" stopOpacity={0.25} />
-                <stop offset="100%" stopColor="#a78bfa" stopOpacity={0} />
+                <stop offset="0%" stopColor="var(--cool)" stopOpacity={0.25} />
+                <stop offset="100%" stopColor="var(--cool)" stopOpacity={0} />
               </linearGradient>
 
             </defs>
 
             <CartesianGrid
               strokeDasharray="3 3"
-              stroke="#ffffff"
-              strokeOpacity={0.08}
+              stroke="var(--line)"
               vertical={false}
             />
 
             <XAxis
               dataKey="day"
-              stroke="#94a3b8"
-              tick={{ fill: "#94a3b8", fontSize: 12 }}
+              stroke="var(--ink-3)"
+              tick={{ fill: "var(--ink-3)", fontSize: 12 }}
               axisLine={false}
               tickLine={false}
             />
 
             <YAxis
-              stroke="#94a3b8"
-              tick={{ fill: "#94a3b8", fontSize: 12 }}
+              stroke="var(--ink-3)"
+              tick={{ fill: "var(--ink-3)", fontSize: 12 }}
               axisLine={false}
               tickLine={false}
               tickFormatter={(value) => `${value}°`}
@@ -137,10 +131,10 @@ const WeatherChart = () => {
 
             <Tooltip
               contentStyle={{
-                backgroundColor: "#0f172a",
-                border: "1px solid #334155",
+                backgroundColor: "var(--surface)",
+                border: "1px solid var(--line)",
                 borderRadius: "12px",
-                color: "#fff"
+                color: "var(--ink)"
               }}
               formatter={(value, name) => [
                 `${value}°${unit}`,
@@ -152,7 +146,7 @@ const WeatherChart = () => {
               type="monotone"
               dataKey="maxTemp"
               name="maxTemp"
-              stroke="#38bdf8"
+              stroke="var(--warm)"
               strokeWidth={3}
               fill="url(#maxGradient)"
               activeDot={{ r: 6 }}
@@ -162,7 +156,7 @@ const WeatherChart = () => {
               type="monotone"
               dataKey="minTemp"
               name="minTemp"
-              stroke="#a78bfa"
+              stroke="var(--cool)"
               strokeWidth={3}
               fill="url(#minGradient)"
               activeDot={{ r: 6 }}

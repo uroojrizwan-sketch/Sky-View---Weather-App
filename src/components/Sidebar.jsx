@@ -22,11 +22,11 @@ const Sidebar = ({ isOpen, onClose }) => {
   ]
 
   const navStyle = ({ isActive }) =>
-    `flex items-center gap-3 px-4 py-3 rounded-xl border transition-all duration-300
+    `flex items-center gap-3 px-4 py-3 rounded-2xl transition-colors
     ${
       isActive
-        ? "bg-indigo-500/10 border-indigo-400/20 text-indigo-300"
-        : "border-indigo-200/10 text-slate-400 hover:bg-white/5 hover:text-white"
+        ? "bg-accent-solid text-white shadow-lg shadow-accent-solid/25"
+        : "text-ink-2 hover:bg-surface-2 hover:text-ink"
     }`
 
   const toggleTemperature = () => {
@@ -41,25 +41,18 @@ const Sidebar = ({ isOpen, onClose }) => {
       {isOpen && (
         <div
           onClick={onClose}
-          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 lg:hidden"
+          className="fixed inset-0 bg-black/55 backdrop-blur-sm z-40 lg:hidden"
         />
       )}
 
       {/* Sidebar */}
       <aside
         className={`
-          scrollbar-none
-          fixed top-0 bottom-0 left-0 z-50
-          w-64 h-screen min-h-screen
-          overflow-y-auto
-          bg-slate-900/95 lg:bg-slate-900/60
-          backdrop-blur-2xl border-r border-white/10
-          p-5 shadow-2xl
+          fixed top-0 bottom-0 left-0 z-50 w-64 h-screen overflow-y-auto no-scrollbar
+          bg-surface border-r border-line p-5
           transform transition-transform duration-300 ease-in-out
           ${isOpen ? "translate-x-0" : "-translate-x-full"}
-          lg:translate-x-0
-          lg:sticky lg:top-0 lg:self-start
-          lg:shrink-0 lg:h-screen lg:min-h-screen
+          lg:translate-x-0 lg:sticky lg:self-start lg:shrink-0
         `}
       >
 
@@ -68,11 +61,11 @@ const Sidebar = ({ isOpen, onClose }) => {
 
           <Link to="/" onClick={onClose}>
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center">
+              <div className="w-11 h-11 rounded-2xl bg-linear-to-br from-[#0b57c4] to-[#4a9fe6] text-white flex items-center justify-center">
                 <CloudSun size={26} />
               </div>
 
-              <h1 className="text-2xl font-bold tracking-wide">
+              <h1 className="font-display text-2xl font-semibold tracking-tight">
                 SkyView
               </h1>
             </div>
@@ -80,7 +73,7 @@ const Sidebar = ({ isOpen, onClose }) => {
 
           <button
             onClick={onClose}
-            className="lg:hidden p-2 rounded-lg text-slate-300 hover:bg-white/10"
+            className="lg:hidden p-2 rounded-lg text-ink-2 hover:bg-surface-2"
             aria-label="Close sidebar"
           >
             <X size={22} />
@@ -89,7 +82,7 @@ const Sidebar = ({ isOpen, onClose }) => {
         </div>
 
         {/* Navigation */}
-        <nav className="flex flex-col gap-3">
+        <nav className="flex flex-col gap-1.5">
 
           {navItems.map((item) => {
             const Icon = item.icon
@@ -103,30 +96,30 @@ const Sidebar = ({ isOpen, onClose }) => {
                 className={navStyle}
               >
                 <Icon size={20} />
-                <span className="font-medium">{item.name}</span>
+                <span className="font-semibold">{item.name}</span>
               </NavLink>
             )
           })}
 
           {/* Preferences */}
-          <div className="my-4 border-t border-white/10" />
+          <div className="my-4 border-t border-line" />
 
-          <p className="px-4 text-xs font-semibold uppercase tracking-widest text-slate-500">
+          <p className="px-4 pb-1 text-sm text-ink-3">
             Preferences
           </p>
 
           <button
             type="button"
             onClick={toggleTemperature}
-            className="w-full flex items-center justify-between px-4 py-3 rounded-xl border border-indigo-200/10 text-slate-400 hover:bg-white/5 hover:text-white transition"
+            className="w-full flex items-center justify-between px-4 py-3 rounded-2xl text-ink-2 hover:bg-surface-2 hover:text-ink transition-colors"
             title="Click to change temperature unit"
           >
             <div className="flex items-center gap-3">
               <Thermometer size={20} />
-              <span className="font-medium">Temperature</span>
+              <span className="font-semibold">Temperature</span>
             </div>
 
-            <span className="text-xs text-indigo-300 font-semibold">
+            <span className="text-sm text-accent font-bold bg-accent-soft rounded-full px-2.5 py-0.5">
               °{preferences.temperature}
             </span>
           </button>
